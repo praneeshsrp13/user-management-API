@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:email="http://www.mulesoft.org/schema/mule/email"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+ <flow name="password-manager-main">
+        <http:listener config-ref="user-management-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="user-management-api-config" />
+		<error-handler ref="error-handlingError_Handler" />
+        
+    </flow>
+	<flow name="post:\forgotpassword:application\json:user-management-api-config" doc:id="daabec5d-4593-4e6d-91f2-e0eaf397a154" >
+		<flow-ref doc:name="Refer-forgotPassword-flow" doc:id="2d10bf88-6b5d-40e2-8fef-173377694d09" name="forgotPassword-flow"/>
+		<error-handler ref="error-handlingError_Handler" />
+	</flow>
+	<flow name="post:\login:application\json:user-management-api-config" doc:id="550bfb19-3b6c-4800-8a1d-a76dee10609a" >
+		<flow-ref doc:name="Refer-login-flow" doc:id="185feb16-69f6-4be0-8bcb-b6e95874dc87" name="login-flow"/>
+		<error-handler ref="error-handlingError_Handler" />
+	</flow>
+	<flow name="post:\signup:application\json:user-management-api-config" doc:id="245fe5ca-aa9e-4396-8af8-66cb29d68c73" >
+		<flow-ref doc:name="Refer-signup-flow" doc:id="b7fb69fd-b830-4b7a-a3f6-37d44bb53bf7" name="signup-flow"/>
+		<error-handler ref="error-handlingError_Handler" />
+	</flow>
+	<flow name="post:\validate:application\json:user-management-api-config" doc:id="94a37962-e0a5-48af-9b2e-eb330d0e52b7" >
+		<flow-ref doc:name="Refer-validate-flow" doc:id="06ceee70-17dd-4ba3-b991-4fe759e8a10a" name="validate-flow"/>
+		<error-handler ref="error-handlingError_Handler" />
+	</flow>
+	
+</mule>

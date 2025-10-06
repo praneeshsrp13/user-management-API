@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:email="http://www.mulesoft.org/schema/mule/email"
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd 
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd 
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd 
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+    <http:listener-config name="user-management-api-httpListenerConfig">
+        <http:listener-connection host="${http.host}" port="${http.port}" />
+    </http:listener-config>
+    <apikit:config name="user-management-api-config" api="resource::fd3fe857-eef1-4f80-ac53-569d7e261218:user-management-api:1.0.1:raml:zip:user-management-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <db:config name="Database_Config" doc:name="Database Config" doc:id="c3869374-62e7-4d39-9d8e-7e487d5359f4" >
+		<db:generic-connection url="${db.url}" driverClassName="${db.driver}" user="${db.username}" password="${secure::db.password}" />
+	</db:config>
+<!-- 	<validation:config name="Validation_Config" doc:name="Validation Config" doc:id="22b06b79-2a7b-4f5e-9e0c-e7e77a717951" />
+ -->	<email:smtp-config name="Email_SMTP" doc:name="Email SMTP" doc:id="37f30609-36b3-4eb4-b93b-8e0d8ef05bd6" >
+		<email:smtps-connection host="${smtp.host}" password="${secure::smtp.password}" port="${smtp.port}" user="${smtp.username}">
+			<tls:context >
+				<tls:trust-store insecure="true" />
+			</tls:context>
+			<email:properties >
+				<email:property key="mail.smtp.starttls.enable" value="true" />
+			</email:properties>
+		</email:smtps-connection>
+	</email:smtp-config>
+   <os:config name="ObjectStore_Config" doc:name="ObjectStore Config" doc:id="38d30b76-4d31-4a68-803a-c44f9156444e" >
+		<os:connection />
+	</os:config>
+   <os:object-store name="Object_store" doc:name="Object store" doc:id="ce8ae88e-1f0e-4b15-bc3e-453c3b20b115" config-ref="ObjectStore_Config" entryTtlUnit="MINUTES" expirationIntervalUnit="HOURS" persistent="false" entryTtl="30"/>
+   <os:object-store name="logginObject_store" doc:name="Object store" doc:id="002f7e85-527b-4bf4-b6ac-df9b8671f3b0" expirationIntervalUnit="DAYS" config-ref="ObjectStore_Config" />
+    <configuration-properties doc:name="Configuration properties" doc:id="b11ba102-2b8f-4660-a475-480c08d06c66" file="${env}-config.yaml" />
+	<global-property doc:name="Global Property" doc:id="6e72af2a-8de7-4d71-901e-7e16d2867d9c" name="env" value="dev" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="6562f132-48c7-41df-9549-3ce24d89cd77" file="properties/secure-${env}.yaml" key="${key}" >
+		<secure-properties:encrypt algorithm="Blowfish" />
+	</secure-properties:config>
+	<global-property doc:name="Global Property" doc:id="e08d71c6-ad52-4ce7-906b-5385438a1265" name="key" value="mule@123" />
+	  
+  
+
+</mule>

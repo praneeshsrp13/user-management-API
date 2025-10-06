@@ -1,0 +1,13 @@
+http:
+  host: "localhost"
+  port: "8081"
+  
+db:
+  url: "jdbc:postgresql://155.133.26.236:5432/training"
+  username: "trainee_user"
+  driver: "org.postgresql.Driver"
+  
+smtp:
+   host: "smtp.gmail.com"
+   port: "465"
+   username: "praneeshsrp001@gmail.com"
